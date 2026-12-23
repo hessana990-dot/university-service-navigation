@@ -1,0 +1,40 @@
+@startuml
+title Sequence Diagram: Add a New University Service (US-09)
+skinparam shadowing false
+
+actor Administrator
+participant ServiceForm
+participant ServiceController
+participant AuthMiddleware
+participant ServiceService
+participant ServiceRepository
+database Database
+
+Administrator -> ServiceForm : submit service data
+ServiceForm -> ServiceController : POST /api/services (token)
+ServiceController -> AuthMiddleware : verifyToken(), requireRole("admin")
+
+alt token is valid and role is administrator
+  AuthMiddleware --> ServiceController : allowed
+  ServiceController -> ServiceService : addService(data)
+  ServiceService -> ServiceService : validate(data)
+
+  alt data is valid
+    ServiceService -> ServiceRepository : insert(service)
+    ServiceRepository -> Database : INSERT service
+    Database --> ServiceRepository : saved
+    ServiceRepository --> ServiceService : service
+    ServiceService --> ServiceController : service
+    ServiceController --> ServiceForm : 201 Created
+    ServiceForm --> Administrator : show "service added"
+  else name is missing or link is invalid
+    ServiceService --> ServiceController : ValidationError
+    ServiceController --> ServiceForm : 400 Bad Request
+    ServiceForm --> Administrator : show error message
+  end
+else not logged in or not an administrator
+  AuthMiddleware --> ServiceController : rejected
+  ServiceController --> ServiceForm : 401 / 403
+  ServiceForm --> Administrator : show "no permission"
+end
+@enduml

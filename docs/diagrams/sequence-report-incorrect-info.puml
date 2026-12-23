@@ -1,0 +1,44 @@
+@startuml
+title Sequence Diagram: Report Incorrect Information (US-12)
+skinparam shadowing false
+
+actor Student
+participant ServiceDetailsPage
+participant ReportController
+participant AuthMiddleware
+participant ReportService
+participant ServiceRepository
+participant ReportRepository
+database Database
+
+Student -> ServiceDetailsPage : write report description
+ServiceDetailsPage -> ReportController : POST /api/reports (token)
+ReportController -> AuthMiddleware : verifyToken()
+
+alt user is logged in
+  AuthMiddleware --> ReportController : user
+  ReportController -> ReportService : createReport(serviceId, type, description, userId)
+  ReportService -> ServiceRepository : findActiveById(serviceId)
+  ServiceRepository -> Database : SELECT service
+  Database --> ServiceRepository : service or nothing
+  ServiceRepository --> ReportService : service or nothing
+
+  alt service is active and description has at least 10 characters
+    ReportService -> ReportRepository : save(report)
+    ReportRepository -> Database : INSERT report
+    Database --> ReportRepository : saved
+    ReportRepository --> ReportService : report
+    ReportService --> ReportController : report
+    ReportController --> ServiceDetailsPage : 201 Created
+    ServiceDetailsPage --> Student : show "report sent"
+  else service not found or description too short
+    ReportService --> ReportController : ValidationError / NotFound
+    ReportController --> ServiceDetailsPage : 400 / 404
+    ServiceDetailsPage --> Student : show error message
+  end
+else not logged in
+  AuthMiddleware --> ReportController : rejected
+  ReportController --> ServiceDetailsPage : 401 Unauthorized
+  ServiceDetailsPage --> Student : ask the student to log in
+end
+@enduml

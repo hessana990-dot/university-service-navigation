@@ -1,0 +1,29 @@
+@startuml
+title Sequence Diagram: Search University Services (US-01)
+skinparam shadowing false
+
+actor Student
+participant ServicesPage
+participant ServiceController
+participant ServiceService
+participant ServiceRepository
+database Database
+
+Student -> ServicesPage : enter keyword
+ServicesPage -> ServiceController : GET /api/services
+ServiceController -> ServiceService : listActiveServices()
+ServiceService -> ServiceRepository : findActive()
+ServiceRepository -> Database : SELECT active services
+Database --> ServiceRepository : rows
+ServiceRepository --> ServiceService : services
+ServiceService --> ServiceController : services
+ServiceController --> ServicesPage : 200 OK (services)
+
+ServicesPage -> ServicesPage : filterByKeyword(keyword)
+
+alt matching services found
+  ServicesPage --> Student : show matching services
+else no matching service
+  ServicesPage --> Student : show "no matching services" message
+end
+@enduml
