@@ -1,0 +1,62 @@
+@startuml
+title University Service Navigator - Use Case Diagram
+left to right direction
+
+actor Student
+actor Administrator
+actor "University Staff" as Staff
+actor "Official Service Website" as Website
+
+rectangle "University Service Navigator" {
+  usecase "Search University Services" as UC01
+  usecase "Browse Services by Category" as UC02
+  usecase "View Service Details" as UC03
+  usecase "Find Department and Location" as UC04
+  usecase "View Required Documents and Procedures" as UC05
+  usecase "View Fees and Working Hours" as UC06
+  usecase "Access Official Service Links" as UC07
+  usecase "Save Favorite Services" as UC08
+  usecase "Add New Service" as UC09
+  usecase "Update Service Information" as UC10
+  usecase "Deactivate Obsolete Service" as UC11
+  usecase "Report Incorrect Information" as UC12
+  usecase "Manage Service Categories" as UC13
+  usecase "Review and Verify Service Information" as UC14
+  usecase "Submit Service Information Updates" as UC15
+  usecase "Log In" as UC16
+
+  ' Include: required behavior (arrow from base to included)
+  UC08 ..> UC16 : <<include>>
+  UC12 ..> UC16 : <<include>>
+  UC09 ..> UC16 : <<include>>
+  UC10 ..> UC16 : <<include>>
+  UC11 ..> UC16 : <<include>>
+  UC13 ..> UC16 : <<include>>
+  UC14 ..> UC16 : <<include>>
+  UC15 ..> UC16 : <<include>>
+
+  ' Extend: optional behavior (arrow from extension to base)
+  UC12 ..> UC03 : <<extend>>
+}
+
+' Associations
+Student -- UC01
+Student -- UC02
+Student -- UC03
+Student -- UC04
+Student -- UC05
+Student -- UC06
+Student -- UC07
+Student -- UC08
+Student -- UC12
+Administrator -- UC09
+Administrator -- UC10
+Administrator -- UC11
+Administrator -- UC13
+Staff -- UC14
+Staff -- UC15
+UC07 -- Website
+
+skinparam shadowing false
+skinparam defaultFontSize 14
+@enduml
