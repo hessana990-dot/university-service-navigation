@@ -1,0 +1,15 @@
+@startuml
+title State Diagram: Service lifecycle
+skinparam shadowing false
+
+[*] --> Active : addService()
+
+Active --> Inactive : deactivate()
+Inactive --> Active : reactivate()
+Active --> Active : updateInfo()
+
+note bottom of Inactive
+  Students cannot see an Inactive service.
+  Only the administrator can reactivate it.
+end note
+@enduml
