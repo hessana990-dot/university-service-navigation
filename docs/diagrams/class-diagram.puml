@@ -1,0 +1,118 @@
+@startuml
+title University Service Navigator - Class Diagram
+top to bottom direction
+skinparam shadowing false
+skinparam defaultFontSize 13
+skinparam nodesep 50
+skinparam ranksep 60
+
+class User {
+  - userId: int
+  - name: String
+  - email: String
+  - passwordHash: String
+  --
+  + login(email: String, password: String): boolean
+  + logout()
+}
+
+class Student {
+  --
+  + searchServices(keyword: String): List
+  + saveFavorite(service: Service)
+  + reportIncorrectInfo(service: Service, description: String)
+}
+
+class Staff {
+  --
+  + submitUpdate(service: Service, field: String, value: String)
+}
+
+class Administrator {
+  --
+  + addService(service: Service)
+  + updateService(service: Service)
+  + deactivateService(service: Service)
+  + manageCategory(category: Category)
+  + resolveReport(report: Report, status: String)
+  + reviewProposal(proposal: Proposal, approved: boolean)
+}
+
+class Category {
+  - categoryId: int
+  - name: String
+  - description: String
+}
+
+class Service {
+  - serviceId: int
+  - name: String
+  - shortDescription: String
+  - description: String
+  - department: String
+  - location: String
+  - workingHours: String
+  - fees: String
+  - officialUrl: String
+  - isActive: boolean
+  - needsUpdate: boolean
+  --
+  + deactivate()
+  + applyUpdate(field: String, value: String)
+}
+
+class RequiredDocument {
+  - description: String
+}
+
+class ProcedureStep {
+  - stepOrder: int
+  - description: String
+}
+
+class Favorite {
+  - createdAt: Date
+}
+
+class Report {
+  - reportId: int
+  - type: String
+  - description: String
+  - status: String
+  - createdAt: Date
+  --
+  + resolve()
+  + reject()
+}
+
+class Proposal {
+  - proposalId: int
+  - field: String
+  - value: String
+  - status: String
+  - createdAt: Date
+  --
+  + approve()
+  + reject()
+}
+
+' Inheritance
+User <|-- Student
+User <|-- Staff
+User <|-- Administrator
+
+' Aggregation: a category groups services, services exist on their own
+Category "1" o-- "0..*" Service : contains
+
+' Composition: documents and steps die with their service
+Service "1" *-- "0..*" RequiredDocument : requires
+Service "1" *-- "0..*" ProcedureStep : follows
+
+' Associations with multiplicities
+Student "1" -- "0..*" Favorite : saves
+Service "1" -- "0..*" Favorite : saved as
+Student "1" -- "0..*" Report : submits
+Service "1" -- "0..*" Report : receives
+Staff "1" -- "0..*" Proposal : submits
+Service "1" -- "0..*" Proposal : receives
+@enduml
