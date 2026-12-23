@@ -1,0 +1,23 @@
+@startuml
+title State Diagram: Proposal (update submitted by staff)
+left to right direction
+skinparam shadowing false
+
+[*] --> Pending : submitUpdate() [by staff]
+
+Pending --> Approved : approve() [by administrator]
+Pending --> Rejected : reject() [by administrator]
+
+Approved --> [*]
+Rejected --> [*]
+
+note bottom of Pending
+  Only a Pending proposal can be reviewed.
+  A second review attempt is refused.
+end note
+
+note bottom of Approved
+  The proposed value is applied
+  to the service.
+end note
+@enduml
